@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CADVo12 – AutoCAD Design & Planning</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --warm-white: #faf8f4;
+    --blueprint: #1a3a5c;
+    --blueprint-mid: #2e5f8a;
+    --blueprint-light: #4a85b8;
+    --gold: #c8922a;
+    --gold-light: #e0b357;
+    --slate: #4a5568;
+    --text-dark: #1c2535;
+    --text-mid: #4a5568;
+    --grid-line: rgba(26,58,92,0.07);
+    --shadow: rgba(26,58,92,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--warm-white);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ── GRID BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 60px;
+    background: rgba(250,248,244,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(26,58,92,0.1);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--blueprint);
+    letter-spacing: -0.5px;
+  }
+
+  .nav-logo span {
+    color: var(--gold);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-mid);
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--blueprint); }
+
+  .nav-cta {
+    background: var(--blueprint);
+    color: #fff !important;
+    padding: 9px 22px;
+    border-radius: 3px;
+    transition: background 0.2s !important;
+  }
+
+  .nav-cta:hover { background: var(--blueprint-mid) !important; color: #fff !important; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 120px 60px 80px;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .hero-bg-shape {
+    position: absolute;
+    right: -80px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 680px;
+    height: 680px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, rgba(74,133,184,0.15), rgba(26,58,92,0.08) 60%, transparent 80%);
+    animation: breathe 6s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: translateY(-50%) scale(1); }
+    50% { transform: translateY(-50%) scale(1.05); }
+  }
+
+  .hero-blueprint {
+    position: absolute;
+    right: 80px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.85;
+    animation: fadeSlideIn 1.2s ease forwards;
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(-45%) translateX(30px); }
+    to { opacity: 0.85; transform: translateY(-50%) translateX(0); }
+  }
+
+  .hero-content {
+    max-width: 580px;
+    position: relative;
+    z-index: 2;
+    animation: heroTextIn 1s ease forwards;
+  }
+
+  @keyframes heroTextIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1.5px solid var(--gold-light);
+    padding: 5px 14px;
+    border-radius: 2px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.6rem, 4.5vw, 4rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--blueprint);
+    margin-bottom: 22px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    font-weight: 300;
+    line-height: 1.75;
+    color: var(--text-mid);
+    margin-bottom: 40px;
+    max-width: 480px;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--blueprint);
+    color: #fff;
+    padding: 14px 32px;
+    border: none;
+    border-radius: 3px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover { background: var(--blueprint-mid); transform: translateY(-2px); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--blueprint);
+    padding: 14px 32px;
+    border: 2px solid var(--blueprint);
+    border-radius: 3px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-block;
+  }
+
+  .btn-outline:hover { background: var(--blueprint); color: #fff; transform: translateY(-2px); }
+
+  .hero-stats {
+    display: flex;
+    gap: 48px;
+    margin-top: 60px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(26,58,92,0.12);
+  }
+
+  .stat-item h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--blueprint);
+  }
+
+  .stat-item h3 span { color: var(--gold); }
+
+  .stat-item p {
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-mid);
+    margin-top: 4px;
+  }
+
+  /* ── SECTION COMMON ── */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 64px;
+  }
+
+  .section-label {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 700;
+    color: var(--blueprint);
+    line-height: 1.25;
+  }
+
+  .section-sub {
+    font-size: 1rem;
+    color: var(--text-mid);
+    font-weight: 300;
+    margin-top: 14px;
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.7;
+  }
+
+  /* ── SERVICES ── */
+  .services {
+    padding: 100px 60px;
+    background: linear-gradient(135deg, var(--cream) 0%, var(--warm-white) 100%);
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 28px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .service-card {
+    background: #fff;
+    border: 1px solid rgba(26,58,92,0.08);
+    border-radius: 6px;
+    padding: 36px 30px;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--blueprint);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.3s;
+  }
+
+  .service-card:hover::before { transform: scaleY(1); }
+
+  .service-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px var(--shadow);
+    border-color: rgba(26,58,92,0.15);
+  }
+
+  .service-icon {
+    width: 52px;
+    height: 52px;
+    background: rgba(26,58,92,0.07);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .service-icon svg { width: 26px; height: 26px; stroke: var(--blueprint); fill: none; stroke-width: 1.8; }
+
+  .service-card h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--blueprint);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .service-card p {
+    font-size: 0.9rem;
+    color: var(--text-mid);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* ── GALLERY ── */
+  .gallery {
+    padding: 100px 60px;
+    background: var(--warm-white);
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .gallery-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--cream);
+    cursor: pointer;
+    border: 1px solid rgba(26,58,92,0.08);
+    transition: box-shadow 0.3s;
+  }
+
+  .gallery-item:hover { box-shadow: 0 16px 40px var(--shadow); }
+
+  .gallery-item:nth-child(1) { grid-column: span 2; }
+  .gallery-item:nth-child(5) { grid-column: span 2; }
+
+  .gallery-item svg {
+    width: 100%;
+    display: block;
+    transition: transform 0.4s ease;
+  }
+
+  .gallery-item:hover svg { transform: scale(1.03); }
+
+  .gallery-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(26,58,92,0.85) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    display: flex;
+    align-items: flex-end;
+    padding: 24px;
+  }
+
+  .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+  .gallery-overlay-text h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .gallery-overlay-text p {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.75);
+  }
+
+  /* ── PROCESS ── */
+  .process {
+    padding: 100px 60px;
+    background: linear-gradient(135deg, rgba(26,58,92,0.04) 0%, var(--cream) 100%);
+  }
+
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .process-steps::before {
+    content: '';
+    position: absolute;
+    top: 30px;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: repeating-linear-gradient(90deg, var(--blueprint-light) 0, var(--blueprint-light) 8px, transparent 8px, transparent 16px);
+    z-index: 0;
+  }
+
+  .process-step {
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-num {
+    width: 60px;
+    height: 60px;
+    background: var(--blueprint);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0 auto 20px;
+    border: 4px solid var(--warm-white);
+    box-shadow: 0 0 0 2px var(--blueprint-light);
+    transition: transform 0.3s, background 0.3s;
+  }
+
+  .process-step:hover .step-num {
+    transform: scale(1.1);
+    background: var(--gold);
+    box-shadow: 0 0 0 2px var(--gold-light);
+  }
+
+  .process-step h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--blueprint);
+    margin-bottom: 10px;
+  }
+
+  .process-step p {
+    font-size: 0.87rem;
+    color: var(--text-mid);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* ── ABOUT STRIP ── */
+  .about-strip {
+    padding: 100px 60px;
+    background: var(--blueprint);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-strip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .about-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .about-text .section-label { color: var(--gold-light); }
+
+  .about-text .section-title { color: #fff; }
+
+  .about-text p {
+    color: rgba(255,255,255,0.75);
+    font-size: 1rem;
+    line-height: 1.8;
+    font-weight: 300;
+    margin-top: 18px;
+  }
+
+  .about-highlights {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 36px;
+  }
+
+  .highlight-box {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 6px;
+    padding: 20px;
+  }
+
+  .highlight-box h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--gold-light);
+    margin-bottom: 6px;
+  }
+
+  .highlight-box p {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.6);
+    font-weight: 400;
+    margin: 0;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* About SVG Illustration */
+  .about-visual { display: flex; align-items: center; justify-content: center; }
+
+  /* ── CONTACT ── */
+  .contact {
+    padding: 100px 60px;
+    background: var(--warm-white);
+  }
+
+  .contact-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .contact-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--blueprint);
+    margin-bottom: 28px;
+  }
+
+  .contact-detail {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .contact-icon {
+    width: 44px;
+    height: 44px;
+    background: rgba(26,58,92,0.07);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .contact-icon svg { width: 20px; height: 20px; stroke: var(--blueprint); fill: none; stroke-width: 1.8; }
+
+  .contact-detail-text strong {
+    display: block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .contact-detail-text span {
+    font-size: 0.98rem;
+    color: var(--text-dark);
+    font-weight: 400;
+  }
+
+  .contact-detail-text a {
+    color: var(--blueprint);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .contact-detail-text a:hover { color: var(--gold); }
+
+  /* Contact Form */
+  .contact-form {
+    background: #fff;
+    border: 1px solid rgba(26,58,92,0.08);
+    border-radius: 8px;
+    padding: 44px 40px;
+    box-shadow: 0 8px 30px rgba(26,58,92,0.07);
+  }
+
+  .contact-form h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--blueprint);
+    margin-bottom: 28px;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .form-group { margin-bottom: 20px; }
+
+  .form-group label {
+    display: block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-mid);
+    margin-bottom: 8px;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid rgba(26,58,92,0.12);
+    border-radius: 4px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    background: var(--warm-white);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: var(--blueprint);
+    box-shadow: 0 0 0 3px rgba(26,58,92,0.08);
+  }
+
+  .form-group textarea { height: 110px; resize: vertical; }
+
+  .whatsapp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #25D366;
+    color: #fff;
+    padding: 14px 26px;
+    border-radius: 4px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-decoration: none;
+    margin-top: 12px;
+    transition: background 0.2s, transform 0.2s;
+    display: block;
+    text-align: center;
+  }
+
+  .whatsapp-btn:hover { background: #1ebe5d; transform: translateY(-2px); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--text-dark);
+    color: rgba(255,255,255,0.65);
+    padding: 40px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  footer .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  footer .footer-logo span { color: var(--gold-light); }
+
+  footer p { font-size: 0.85rem; }
+
+  footer a { color: var(--gold-light); text-decoration: none; }
+
+  /* ── HAMBURGER BUTTON ── */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 42px;
+    height: 42px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px;
+    border-radius: 4px;
+    transition: background 0.2s;
+    z-index: 200;
+  }
+
+  .hamburger:hover { background: rgba(26,58,92,0.07); }
+
+  .hamburger .bar {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--blueprint);
+    border-radius: 2px;
+    transition: transform 0.35s cubic-bezier(.4,0,.2,1), opacity 0.25s, width 0.3s;
+    transform-origin: center;
+  }
+
+  .hamburger .bar + .bar { margin-top: 6px; }
+
+  /* Animated X state */
+  .hamburger.open .bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .hamburger.open .bar:nth-child(2) { opacity: 0; width: 0; }
+  .hamburger.open .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+  /* ── MOBILE MENU DRAWER ── */
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 150;
+    background: rgba(250,248,244,0.98);
+    backdrop-filter: blur(16px);
+    padding: 80px 32px 40px;
+    border-bottom: 2px solid rgba(26,58,92,0.1);
+    transform: translateY(-100%);
+    transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 12px 40px rgba(26,58,92,0.12);
+  }
+
+  .mobile-menu.open { transform: translateY(0); }
+
+  .mobile-menu ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .mobile-menu ul li {
+    border-bottom: 1px solid rgba(26,58,92,0.08);
+  }
+
+  .mobile-menu ul li:first-child {
+    border-top: 1px solid rgba(26,58,92,0.08);
+  }
+
+  .mobile-menu ul li a {
+    display: block;
+    padding: 18px 4px;
+    text-decoration: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-mid);
+    transition: color 0.2s, padding-left 0.2s;
+  }
+
+  .mobile-menu ul li a:hover { color: var(--blueprint); padding-left: 10px; }
+
+  .mobile-menu .mobile-cta {
+    display: block;
+    margin-top: 24px;
+    background: var(--blueprint);
+    color: #fff !important;
+    text-align: center;
+    padding: 16px !important;
+    border-radius: 4px;
+    letter-spacing: 2px !important;
+    font-size: 1rem !important;
+  }
+
+  .mobile-menu .mobile-cta:hover { background: var(--blueprint-mid); padding-left: 4px !important; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .mobile-menu { display: block; }
+    .hero { padding: 100px 24px 60px; }
+    .hero-blueprint { display: none; }
+    .services, .gallery, .process, .about-strip, .contact { padding: 70px 24px; }
+    .gallery-grid { grid-template-columns: 1fr 1fr; }
+    .gallery-item:nth-child(1), .gallery-item:nth-child(5) { grid-column: span 2; }
+    .process-steps { grid-template-columns: 1fr 1fr; }
+    .process-steps::before { display: none; }
+    .about-inner, .contact-inner { grid-template-columns: 1fr; gap: 48px; }
+    .form-row { grid-template-columns: 1fr; }
+    footer { flex-direction: column; text-align: center; padding: 30px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">CADVo<span>1</span>2</div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact" class="nav-cta">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+    <span class="bar"></span>
+    <span class="bar"></span>
+    <span class="bar"></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU DRAWER -->
+<div class="mobile-menu" id="mobileMenu">
+  <ul>
+    <li><a href="#services" class="mobile-nav-link">Services</a></li>
+    <li><a href="#gallery" class="mobile-nav-link">Gallery</a></li>
+    <li><a href="#process" class="mobile-nav-link">Process</a></li>
+    <li><a href="#about" class="mobile-nav-link">About</a></li>
+    <li><a href="#contact" class="mobile-nav-link mobile-cta">Contact</a></li>
+  </ul>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-shape"></div>
+  <div class="hero-content">
+    <div class="hero-tag">AutoCAD Design &amp; Planning Studio</div>
+    <h1>Precision<br>Architecture &amp;<br><em>Drafting</em></h1>
+    <p>Professional AutoCAD drawings, structural plans, and 2D/3D design services for residential, commercial, and industrial projects — based in Agartala, Tripura.</p>
+    <div class="hero-buttons">
+      <a href="#gallery" class="btn-primary">View Portfolio</a>
+      <a href="#contact" class="btn-outline">Get a Quote</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><h3>150<span>+</span></h3><p>Projects Done</p></div>
+      <div class="stat-item"><h3>8<span>+</span></h3><p>Years Exp.</p></div>
+      <div class="stat-item"><h3>100<span>%</span></h3><p>On-time Delivery</p></div>
+    </div>
+  </div>
+
+  <!-- Hero Blueprint SVG -->
+  <div class="hero-blueprint">
+    <svg width="520" height="500" viewBox="0 0 520 500" fill="none" xmlns="http://www.w3.org/2000/svg" opacity="0.6">
+      <!-- Floor plan outline -->
+      <rect x="60" y="40" width="400" height="280" rx="2" fill="none" stroke="#1a3a5c" stroke-width="2.5"/>
+      <!-- Rooms -->
+      <rect x="60" y="40" width="160" height="120" fill="none" stroke="#2e5f8a" stroke-width="1.5"/>
+      <rect x="220" y="40" width="240" height="120" fill="none" stroke="#2e5f8a" stroke-width="1.5"/>
+      <rect x="60" y="160" width="100" height="160" fill="none" stroke="#2e5f8a" stroke-width="1.5"/>
+      <rect x="160" y="160" width="160" height="160" fill="none" stroke="#2e5f8a" stroke-width="1.5"/>
+      <rect x="320" y="160" width="140" height="160" fill="none" stroke="#2e5f8a" stroke-width="1.5"/>
+      <!-- Dimension lines -->
+      <line x1="60" y1="360" x2="460" y2="360" stroke="#4a85b8" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="60" y1="355" x2="60" y2="365" stroke="#4a85b8" stroke-width="1"/>
+      <line x1="460" y1="355" x2="460" y2="365" stroke="#4a85b8" stroke-width="1"/>
+      <line x1="500" y1="40" x2="500" y2="320" stroke="#4a85b8" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="495" y1="40" x2="505" y2="40" stroke="#4a85b8" stroke-width="1"/>
+      <line x1="495" y1="320" x2="505" y2="320" stroke="#4a85b8" stroke-width="1"/>
+      <!-- Door arcs -->
+      <path d="M160 40 Q140 60 160 80" stroke="#c8922a" stroke-width="1.5" fill="none"/>
+      <path d="M60 160 Q80 160 80 140" stroke="#c8922a" stroke-width="1.5" fill="none"/>
+      <path d="M320 160 Q300 180 320 200" stroke="#c8922a" stroke-width="1.5" fill="none"/>
+      <!-- Window marks -->
+      <rect x="100" y="38" width="40" height="4" fill="#4a85b8" rx="1"/>
+      <rect x="280" y="38" width="50" height="4" fill="#4a85b8" rx="1"/>
+      <rect x="58" y="200" width="4" height="36" fill="#4a85b8" rx="1"/>
+      <!-- Furniture hints -->
+      <rect x="74" y="56" width="48" height="32" rx="3" fill="rgba(26,58,92,0.08)" stroke="#2e5f8a" stroke-width="1"/>
+      <rect x="240" y="60" width="60" height="36" rx="3" fill="rgba(26,58,92,0.08)" stroke="#2e5f8a" stroke-width="1"/>
+      <circle cx="370" cy="78" r="22" fill="rgba(200,146,42,0.1)" stroke="#c8922a" stroke-width="1.2"/>
+      <rect x="180" y="192" width="120" height="80" rx="3" fill="rgba(26,58,92,0.06)" stroke="#2e5f8a" stroke-width="1"/>
+      <!-- Labels -->
+      <text x="112" y="108" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#1a3a5c" letter-spacing="1" text-anchor="middle">BEDROOM 1</text>
+      <text x="335" y="108" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#1a3a5c" letter-spacing="1" text-anchor="middle">LIVING ROOM</text>
+      <text x="108" y="242" font-family="Barlow Condensed, sans-serif" font-size="9" fill="#1a3a5c" letter-spacing="1" text-anchor="middle">BATH</text>
+      <text x="238" y="242" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#1a3a5c" letter-spacing="1" text-anchor="middle">BEDROOM 2</text>
+      <text x="388" y="242" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#1a3a5c" letter-spacing="1" text-anchor="middle">KITCHEN</text>
+      <!-- Compass rose -->
+      <g transform="translate(260, 430)">
+        <circle cx="0" cy="0" r="28" fill="rgba(26,58,92,0.06)" stroke="#2e5f8a" stroke-width="1.2"/>
+        <polygon points="0,-22 5,-8 -5,-8" fill="#1a3a5c"/>
+        <polygon points="0,22 5,8 -5,8" fill="rgba(26,58,92,0.3)"/>
+        <line x1="-22" y1="0" x2="22" y2="0" stroke="#2e5f8a" stroke-width="1"/>
+        <text x="0" y="-26" font-family="Barlow Condensed, sans-serif" font-size="11" font-weight="700" fill="#1a3a5c" text-anchor="middle">N</text>
+      </g>
+      <!-- Title block -->
+      <rect x="60" y="390" width="400" height="60" fill="none" stroke="#1a3a5c" stroke-width="1.5"/>
+      <line x1="260" y1="390" x2="260" y2="450" stroke="#1a3a5c" stroke-width="1"/>
+      <text x="160" y="415" font-family="Barlow Condensed, sans-serif" font-size="9" fill="#1a3a5c" letter-spacing="1" text-anchor="middle">PROJECT TITLE</text>
+      <text x="160" y="430" font-family="Playfair Display, serif" font-size="11" fill="#2e5f8a" text-anchor="middle">Residential Plan</text>
+      <text x="380" y="415" font-family="Barlow Condensed, sans-serif" font-size="9" fill="#1a3a5c" letter-spacing="1" text-anchor="middle">DRAWN BY</text>
+      <text x="380" y="430" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#c8922a" text-anchor="middle">SHAYAL DAS</text>
+    </svg>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="section-header">
+    <div class="section-label">What I Offer</div>
+    <h2 class="section-title">Design Services</h2>
+    <p class="section-sub">Comprehensive AutoCAD drafting and planning services tailored to your project requirements.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M9 21V9"/></svg>
+      </div>
+      <h3>Architectural Floor Plans</h3>
+      <p>Detailed 2D floor plans for residential and commercial buildings, including room layouts, dimensions, and annotations.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24"><path d="M2 20h20M6 20V10l6-7 6 7v10"/><path d="M10 20v-5h4v5"/></svg>
+      </div>
+      <h3>Building Elevation Drawings</h3>
+      <p>Front, rear, and side elevation views with material call-outs, window/door positions, and aesthetic detailing.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+      </div>
+      <h3>Site & Plot Plans</h3>
+      <p>Accurate site layout drawings showing property boundaries, setbacks, topography, and infrastructure placement.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      </div>
+      <h3>3D Conceptual Modeling</h3>
+      <p>3D structural models and conceptual designs that help visualize the final structure before construction begins.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+      </div>
+      <h3>Structural Drawings</h3>
+      <p>Column, beam, slab, and foundation layout drawings compliant with standard engineering specifications.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      </div>
+      <h3>MEP Drafting</h3>
+      <p>Mechanical, electrical, and plumbing layout plans designed for smooth coordination with civil construction work.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery" id="gallery">
+  <div class="section-header">
+    <div class="section-label">Portfolio</div>
+    <h2 class="section-title">Building Plans Gallery</h2>
+    <p class="section-sub">A selection of AutoCAD drafting projects — residential villas, apartments, commercial blocks, and more.</p>
+  </div>
+
+  <div class="gallery-grid">
+
+    <!-- Item 1: Large Residential Plan -->
+    <div class="gallery-item">
+      <svg viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg" style="background:#edf2f7;">
+        <rect width="700" height="340" fill="#edf2f7"/>
+        <!-- Outer walls -->
+        <rect x="50" y="40" width="600" height="260" fill="none" stroke="#1a3a5c" stroke-width="3"/>
+        <!-- Rooms -->
+        <rect x="50" y="40" width="220" height="130" fill="rgba(26,58,92,0.04)" stroke="#2e5f8a" stroke-width="1.5"/>
+        <rect x="270" y="40" width="200" height="130" fill="rgba(26,58,92,0.04)" stroke="#2e5f8a" stroke-width="1.5"/>
+        <rect x="470" y="40" width="180" height="130" fill="rgba(200,146,42,0.05)" stroke="#c8922a" stroke-width="1.5"/>
+        <rect x="50" y="170" width="150" height="130" fill="rgba(26,58,92,0.04)" stroke="#2e5f8a" stroke-width="1.5"/>
+        <rect x="200" y="170" width="270" height="130" fill="rgba(26,58,92,0.06)" stroke="#2e5f8a" stroke-width="1.5"/>
+        <rect x="470" y="170" width="180" height="130" fill="rgba(26,58,92,0.04)" stroke="#2e5f8a" stroke-width="1.5"/>
+        <!-- Furniture -->
+        <rect x="70" y="60" width="80" height="50" rx="4" fill="rgba(26,58,92,0.1)" stroke="#2e5f8a" stroke-width="1"/>
+        <rect x="70" y="120" width="30" height="30" rx="3" fill="rgba(26,58,92,0.08)" stroke="#2e5f8a" stroke-width="1"/>
+        <circle cx="370" cy="95" r="30" fill="rgba(200,146,42,0.08)" stroke="#c8922a" stroke-width="1.2"/>
+        <rect x="490" y="60" width="100" height="50" rx="4" fill="rgba(26,58,92,0.08)" stroke="#2e5f8a" stroke-width="1"/>
+        <rect x="220" y="196" width="220" height="80" rx="4" fill="rgba(26,58,92,0.07)" stroke="#2e5f8a" stroke-width="1"/>
+        <!-- Door arcs -->
+        <path d="M270 40 Q250 60 270 80" stroke="#c8922a" stroke-width="1.5" fill="none"/>
+        <path d="M470 40 Q450 60 470 80" stroke="#c8922a" stroke-width="1.5" fill="none"/>
+        <path d="M200 170 Q220 170 220 150" stroke="#c8922a" stroke-width="1.5" fill="none"/>
+        <path d="M470 170 Q490 170 490 150" stroke="#c8922a" stroke-width="1.5" fill="none"/>
+        <!-- Windows -->
+        <rect x="100" y="37" width="60" height="6" fill="#4a85b8" rx="2"/>
+        <rect x="310" y="37" width="60" height="6" fill="#4a85b8" rx="2"/>
+        <rect x="500" y="37" width="60" height="6" fill="#4a85b8" rx="2"/>
+        <rect x="47" y="200" width="6" height="50" fill="#4a85b8" rx="2"/>
+        <rect x="694" y="200" width="6" height="50" fill="#4a85b8" rx="2"/>
+        <!-- Labels -->
+        <text x="160" y="112" font-family="Barlow Condensed, sans-serif" font-size="11" fill="#1a3a5c" letter-spacing="1" text-anchor="middle">MASTER BEDROOM</text>
+        <text x="370" y="112" font-family="Barlow Condensed, sans-serif" font-size="11" fill="#1a3a5c" letter-spacing="1" text-anchor="middle">LIVING ROOM</text>
+        <text x="560" y="112" font-family="Barlow Condensed, sans-serif" font-size="11" fill="#c8922a" letter-spacing="1" text-anchor="middle">DINING</text>
+        <text x="125" y="240" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#1a3a5c" letter-spacing="1" text-anchor="middle">BATHROOM</text>
+        <text x="335" y="240" font-family="Barlow Condensed, sans-serif" font-size="11" fill="#1a3a5c" letter-spacing="1" text-anchor="middle">BEDROOM 2</text>
+        <text x="560" y="240" font-family="Barlow Condensed, sans-serif" font-size="11" fill="#1a3a5c" letter-spacing="1" text-anchor="middle">KITCHEN</text>
+        <!-- Title -->
+        <text x="350" y="318" font-family="Playfair Display, serif" font-size="12" fill="#2e5f8a" text-anchor="middle">TYPE-A · RESIDENTIAL FLOOR PLAN · SCALE 1:100</text>
+      </svg>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-text">
+          <h4>Type-A Residential Plan</h4>
+          <p>3BHK · 1200 sq.ft · AutoCAD 2D</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Item 2: Small Villa Section -->
+    <div class="gallery-item">
+      <svg viewBox="0 0 320 340" xmlns="http://www.w3.org/2000/svg" style="background:#f0f4f9;">
+        <rect width="320" height="340" fill="#f0f4f9"/>
+        <!-- Building Section/Elevation -->
+        <rect x="30" y="250" width="260" height="16" fill="#1a3a5c" rx="1"/>
+        <!-- Ground floor -->
+        <rect x="50" y="170" width="220" height="80" fill="rgba(26,58,92,0.06)" stroke="#1a3a5c" stroke-width="2"/>
+        <!-- First floor -->
+        <rect x="60" y="90" width="200" height="80" fill="rgba(26,58,92,0.05)" stroke="#1a3a5c" stroke-width="2"/>
+        <!-- Roof -->
+        <polygon points="50,90 160,30 270,90" fill="rgba(200,146,42,0.12)" stroke="#c8922a" stroke-width="2"/>
+        <!-- Windows GF -->
+        <rect x="70" y="190" width="40" height="44" fill="rgba(74,133,184,0.15)" stroke="#2e5f8a" stroke-width="1.5"/>
+        <line x1="90" y1="190" x2="90" y2="234" stroke="#2e5f8a" stroke-width="1"/>
+        <rect x="190" y="190" width="40" height="44" fill="rgba(74,133,184,0.15)" stroke="#2e5f8a" stroke-width="1.5"/>
+        <line x1="210" y1="190" x2="210" y2="234" stroke="#2e5f8a" stroke-width="1"/>
+        <!-- Door GF -->
+        <rect x="130" y="204" width="40" height="46" fill="rgba(200,146,42,0.12)" stroke="#c8922a" stroke-width="1.5"/>
+        <!-- Windows FF -->
+        <rect x="80" y="108" width="36" height="40" fill="rgba(74,133,184,0.15)" stroke="#2e5f8a" stroke-width="1.5"/>
+        <line x1="98" y1="108" x2="98" y2="148" stroke="#2e5f8a" stroke-width="1"/>
+        <rect x="160" y="108" width="60" height="40" fill="rgba(74,133,184,0.15)" stroke="#2e5f8a" stroke-width="1.5"/>
+        <line x1="190" y1="108" x2="190" y2="148" stroke="#2e5f8a" stroke-width="1"/>
+        <!-- Dimension line -->
+        <line x1="30" y1="265" x2="290" y2="265" stroke="#4a85b8" stroke-width="0.8" stroke-dasharray="4 3"/>
+        <text x="160" y="320" font-family="Barlow Condensed, sans-serif" font-size="11" fill="#2e5f8a" text-anchor="middle">FRONT ELEVATION · VILLA TYPE B</text>
+      </svg>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-text">
+          <h4>Front Elevation · Villa</h4>
+          <p>2-Storey · AutoCAD 2D</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Item 3: Commercial Block -->
+    <div class="gallery-item">
+      <svg viewBox="0 0 320 340" xmlns="http://www.w3.org/2000/svg" style="background:#f7f5f0;">
+        <rect width="320" height="340" fill="#f7f5f0"/>
+        <!-- Office plan -->
+        <rect x="30" y="30" width="260" height="250" fill="none" stroke="#1a3a5c" stroke-width="2.5"/>
+        <!-- Corridor -->
+        <rect x="30" y="130" width="260" height="40" fill="rgba(200,146,42,0.07)" stroke="#c8922a" stroke-width="1.2"/>
+        <text x="160" y="155" font-family="Barlow Condensed, sans-serif" font-size="9" fill="#c8922a" letter-spacing="1.5" text-anchor="middle">CORRIDOR</text>
+        <!-- Offices top -->
+        <rect x="30" y="30" width="86" height="100" fill="rgba(26,58,92,0.05)" stroke="#2e5f8a" stroke-width="1.2"/>
+        <rect x="116" y="30" width="87" height="100" fill="rgba(26,58,92,0.05)" stroke="#2e5f8a" stroke-width="1.2"/>
+        <rect x="203" y="30" width="87" height="100" fill="rgba(26,58,92,0.05)" stroke="#2e5f8a" stroke-width="1.2"/>
+        <!-- Offices bottom -->
+        <rect x="30" y="170" width="86" height="110" fill="rgba(26,58,92,0.05)" stroke="#2e5f8a" stroke-width="1.2"/>
+        <rect x="116" y="170" width="87" height="110" fill="rgba(26,58,92,0.05)" stroke="#2e5f8a" stroke-width="1.2"/>
+        <rect x="203" y="170" width="87" height="110" fill="rgba(26,58,92,0.05)" stroke="#2e5f8a" stroke-width="1.2"/>
+        <!-- Furniture -->
+        <rect x="44" y="44" width="56" height="32" rx="2" fill="rgba(26,58,92,0.09)" stroke="#2e5f8a" stroke-width="1"/>
+        <rect x="130" y="44" width="56" height="32" rx="2" fill="rgba(26,58,92,0.09)" stroke="#2e5f8a" stroke-width="1"/>
+        <rect x="216" y="44" width="56" height="32" rx="2" fill="rgba(26,58,92,0.09)" stroke="#2e5f8a" stroke-width="1"/>
+        <rect x="44" y="188" width="56" height="32" rx="2" fill="rgba(26,58,92,0.09)" stroke="#2e5f8a" stroke-width="1"/>
+        <!-- Labels -->
+        <text x="73" y="80" font-family="Barlow Condensed, sans-serif" font-size="8.5" fill="#1a3a5c" letter-spacing="0.5" text-anchor="middle">OFFICE 01</text>
+        <text x="160" y="80" font-family="Barlow Condensed, sans-serif" font-size="8.5" fill="#1a3a5c" letter-spacing="0.5" text-anchor="middle">OFFICE 02</text>
+        <text x="246" y="80" font-family="Barlow Condensed, sans-serif" font-size="8.5" fill="#1a3a5c" letter-spacing="0.5" text-anchor="middle">OFFICE 03</text>
+        <text x="73" y="226" font-family="Barlow Condensed, sans-serif" font-size="8.5" fill="#1a3a5c" letter-spacing="0.5" text-anchor="middle">CABIN A</text>
+        <text x="160" y="226" font-family="Barlow Condensed, sans-serif" font-size="8.5" fill="#1a3a5c" letter-spacing="0.5" text-anchor="middle">RECEPTION</text>
+        <text x="246" y="226" font-family="Barlow Condensed, sans-serif" font-size="8.5" fill="#1a3a5c" letter-spacing="0.5" text-anchor="middle">CABIN B</text>
+        <text x="160" y="316" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#2e5f8a" text-anchor="middle" letter-spacing="1">COMMERCIAL OFFICE LAYOUT</text>
+      </svg>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-text">
+          <h4>Commercial Office Layout</h4>
+          <p>6-Cabin Block · 2D Plan</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Item 4: Site Plan -->
+    <div class="gallery-item">
+      <svg viewBox="0 0 320 340" xmlns="http://www.w3.org/2000/svg" style="background:#f0f7f0;">
+        <rect width="320" height="340" fill="#f0f7f0"/>
+        <!-- Road -->
+        <rect x="0" y="150" width="320" height="40" fill="rgba(26,58,92,0.08)" stroke="none"/>
+        <line x1="0" y1="170" x2="320" y2="170" stroke="#fff" stroke-width="2" stroke-dasharray="20 10"/>
+        <text x="160" y="174" font-family="Barlow Condensed, sans-serif" font-size="9" fill="#1a3a5c" text-anchor="middle" letter-spacing="2">MAIN ROAD</text>
+        <!-- Plot boundary -->
+        <rect x="60" y="40" width="200" height="100" fill="rgba(200,146,42,0.07)" stroke="#c8922a" stroke-width="2" stroke-dasharray="6 3"/>
+        <!-- Building footprint -->
+        <rect x="90" y="58" width="140" height="64" fill="rgba(26,58,92,0.1)" stroke="#1a3a5c" stroke-width="2"/>
+        <!-- Setback labels -->
+        <line x1="60" y1="90" x2="90" y2="90" stroke="#4a85b8" stroke-width="1"/>
+        <text x="75" y="87" font-family="Barlow Condensed, sans-serif" font-size="8" fill="#4a85b8" text-anchor="middle">3m</text>
+        <line x1="160" y1="40" x2="160" y2="58" stroke="#4a85b8" stroke-width="1"/>
+        <text x="170" y="52" font-family="Barlow Condensed, sans-serif" font-size="8" fill="#4a85b8">5m</text>
+        <!-- Garden -->
+        <circle cx="100" cy="55" r="8" fill="rgba(34,139,34,0.2)" stroke="#228B22" stroke-width="1"/>
+        <circle cx="220" cy="55" r="8" fill="rgba(34,139,34,0.2)" stroke="#228B22" stroke-width="1"/>
+        <circle cx="80" cy="108" r="6" fill="rgba(34,139,34,0.2)" stroke="#228B22" stroke-width="1"/>
+        <!-- Parking -->
+        <rect x="85" y="200" width="50" height="30" fill="rgba(26,58,92,0.06)" stroke="#2e5f8a" stroke-width="1.2"/>
+        <text x="110" y="219" font-family="Barlow Condensed, sans-serif" font-size="9" fill="#2e5f8a" text-anchor="middle">PARK</text>
+        <!-- Compass -->
+        <g transform="translate(260, 60)">
+          <circle cx="0" cy="0" r="22" fill="rgba(26,58,92,0.06)" stroke="#2e5f8a" stroke-width="1"/>
+          <polygon points="0,-16 4,-6 -4,-6" fill="#1a3a5c"/>
+          <polygon points="0,16 4,6 -4,6" fill="rgba(26,58,92,0.3)"/>
+          <text x="0" y="-19" font-family="Barlow Condensed, sans-serif" font-size="9" font-weight="700" fill="#1a3a5c" text-anchor="middle">N</text>
+        </g>
+        <text x="160" y="316" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#2e5f8a" text-anchor="middle" letter-spacing="1">SITE LAYOUT PLAN · SCALE 1:200</text>
+      </svg>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-text">
+          <h4>Site Layout Plan</h4>
+          <p>Plot Design · Scale 1:200</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Item 5: Large Apartment Plan -->
+    <div class="gallery-item">
+      <svg viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg" style="background:#f5f0e8;">
+        <rect width="700" height="340" fill="#f5f0e8"/>
+        <!-- Apartment block with 2 units -->
+        <rect x="40" y="40" width="300" height="250" fill="none" stroke="#1a3a5c" stroke-width="2.5"/>
+        <rect x="360" y="40" width="300" height="250" fill="none" stroke="#1a3a5c" stroke-width="2.5"/>
+        <line x1="340" y1="40" x2="360" y2="40" stroke="#1a3a5c" stroke-width="2"/>
+        <!-- Unit A rooms -->
+        <rect x="40" y="40" width="140" height="120" fill="rgba(26,58,92,0.04)" stroke="#2e5f8a" stroke-width="1.5"/>
+        <rect x="180" y="40" width="160" height="120" fill="rgba(26,58,92,0.04)" stroke="#2e5f8a" stroke-width="1.5"/>
+        <rect x="40" y="160" width="100" height="130" fill="rgba(26,58,92,0.04)" stroke="#2e5f8a" stroke-width="1.5"/>
+        <rect x="140" y="160" width="200" height="130" fill="rgba(200,146,42,0.05)" stroke="#c8922a" stroke-width="1.2"/>
+        <!-- Unit B rooms -->
+        <rect x="360" y="40" width="140" height="120" fill="rgba(26,58,92,0.04)" stroke="#2e5f8a" stroke-width="1.5"/>
+        <rect x="500" y="40" width="160" height="120" fill="rgba(26,58,92,0.04)" stroke="#2e5f8a" stroke-width="1.5"/>
+        <rect x="360" y="160" width="200" height="130" fill="rgba(200,146,42,0.05)" stroke="#c8922a" stroke-width="1.2"/>
+        <rect x="560" y="160" width="100" height="130" fill="rgba(26,58,92,0.04)" stroke="#2e5f8a" stroke-width="1.5"/>
+        <!-- Labels -->
+        <text x="110" y="105" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#1a3a5c" letter-spacing="0.8" text-anchor="middle">BED 1</text>
+        <text x="260" y="105" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#1a3a5c" letter-spacing="0.8" text-anchor="middle">LIVING</text>
+        <text x="90" y="230" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#1a3a5c" letter-spacing="0.8" text-anchor="middle">BATH</text>
+        <text x="240" y="230" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#c8922a" letter-spacing="0.8" text-anchor="middle">KITCHEN+DINING</text>
+        <text x="430" y="105" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#1a3a5c" letter-spacing="0.8" text-anchor="middle">LIVING</text>
+        <text x="580" y="105" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#1a3a5c" letter-spacing="0.8" text-anchor="middle">BED 1</text>
+        <text x="460" y="230" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#c8922a" letter-spacing="0.8" text-anchor="middle">KITCHEN+DINING</text>
+        <text x="610" y="230" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#1a3a5c" letter-spacing="0.8" text-anchor="middle">BATH</text>
+        <!-- Unit labels header -->
+        <rect x="40" y="40" width="300" height="20" fill="rgba(26,58,92,0.06)"/>
+        <text x="190" y="54" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#1a3a5c" letter-spacing="2" text-anchor="middle" font-weight="600">UNIT A</text>
+        <rect x="360" y="40" width="300" height="20" fill="rgba(26,58,92,0.06)"/>
+        <text x="510" y="54" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#1a3a5c" letter-spacing="2" text-anchor="middle" font-weight="600">UNIT B</text>
+        <text x="350" y="316" font-family="Playfair Display, serif" font-size="12" fill="#2e5f8a" text-anchor="middle">APARTMENT TYPICAL FLOOR PLAN · 2BHK × 2 UNITS</text>
+      </svg>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-text">
+          <h4>Apartment Typical Floor</h4>
+          <p>2BHK × 2 Units · Multi-storey</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Item 6: Foundation Plan -->
+    <div class="gallery-item">
+      <svg viewBox="0 0 320 340" xmlns="http://www.w3.org/2000/svg" style="background:#f5f2ed;">
+        <rect width="320" height="340" fill="#f5f2ed"/>
+        <!-- Foundation grid -->
+        <line x1="60" y1="40" x2="60" y2="290" stroke="#4a85b8" stroke-width="0.8" stroke-dasharray="4 4"/>
+        <line x1="160" y1="40" x2="160" y2="290" stroke="#4a85b8" stroke-width="0.8" stroke-dasharray="4 4"/>
+        <line x1="260" y1="40" x2="260" y2="290" stroke="#4a85b8" stroke-width="0.8" stroke-dasharray="4 4"/>
+        <line x1="40" y1="80" x2="280" y2="80" stroke="#4a85b8" stroke-width="0.8" stroke-dasharray="4 4"/>
+        <line x1="40" y1="165" x2="280" y2="165" stroke="#4a85b8" stroke-width="0.8" stroke-dasharray="4 4"/>
+        <line x1="40" y1="250" x2="280" y2="250" stroke="#4a85b8" stroke-width="0.8" stroke-dasharray="4 4"/>
+        <!-- Column footings -->
+        <rect x="46" y="66" width="28" height="28" fill="rgba(26,58,92,0.12)" stroke="#1a3a5c" stroke-width="2"/>
+        <rect x="8" y="8" width="8" height="8" fill="#1a3a5c" transform="translate(50,70)"/>
+        <rect x="146" y="66" width="28" height="28" fill="rgba(26,58,92,0.12)" stroke="#1a3a5c" stroke-width="2"/>
+        <rect x="246" y="66" width="28" height="28" fill="rgba(26,58,92,0.12)" stroke="#1a3a5c" stroke-width="2"/>
+        <rect x="46" y="151" width="28" height="28" fill="rgba(26,58,92,0.12)" stroke="#1a3a5c" stroke-width="2"/>
+        <rect x="146" y="151" width="28" height="28" fill="rgba(26,58,92,0.12)" stroke="#1a3a5c" stroke-width="2"/>
+        <rect x="246" y="151" width="28" height="28" fill="rgba(26,58,92,0.12)" stroke="#1a3a5c" stroke-width="2"/>
+        <rect x="46" y="236" width="28" height="28" fill="rgba(26,58,92,0.12)" stroke="#1a3a5c" stroke-width="2"/>
+        <rect x="146" y="236" width="28" height="28" fill="rgba(26,58,92,0.12)" stroke="#1a3a5c" stroke-width="2"/>
+        <rect x="246" y="236" width="28" height="28" fill="rgba(26,58,92,0.12)" stroke="#1a3a5c" stroke-width="2"/>
+        <!-- Column center marks -->
+        <circle cx="60" cy="80" r="3" fill="#c8922a"/>
+        <circle cx="160" cy="80" r="3" fill="#c8922a"/>
+        <circle cx="260" cy="80" r="3" fill="#c8922a"/>
+        <circle cx="60" cy="165" r="3" fill="#c8922a"/>
+        <circle cx="160" cy="165" r="3" fill="#c8922a"/>
+        <circle cx="260" cy="165" r="3" fill="#c8922a"/>
+        <circle cx="60" cy="250" r="3" fill="#c8922a"/>
+        <circle cx="160" cy="250" r="3" fill="#c8922a"/>
+        <circle cx="260" cy="250" r="3" fill="#c8922a"/>
+        <!-- Column IDs -->
+        <text x="60" y="76" font-family="Barlow Condensed, sans-serif" font-size="7" fill="#c8922a" text-anchor="middle">C1</text>
+        <text x="160" y="76" font-family="Barlow Condensed, sans-serif" font-size="7" fill="#c8922a" text-anchor="middle">C2</text>
+        <text x="260" y="76" font-family="Barlow Condensed, sans-serif" font-size="7" fill="#c8922a" text-anchor="middle">C3</text>
+        <text x="160" y="316" font-family="Barlow Condensed, sans-serif" font-size="10" fill="#2e5f8a" text-anchor="middle" letter-spacing="1">COLUMN/FOOTING LAYOUT PLAN</text>
+      </svg>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-text">
+          <h4>Column & Footing Plan</h4>
+          <p>Structural Drawing · 3×3 Grid</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process" id="process">
+  <div class="section-header">
+    <div class="section-label">How It Works</div>
+    <h2 class="section-title">My Design Process</h2>
+    <p class="section-sub">From initial brief to final drawing — a clear, collaborative workflow.</p>
+  </div>
+  <div class="process-steps">
+    <div class="process-step">
+      <div class="step-num">01</div>
+      <h3>Consultation</h3>
+      <p>Share your project brief, site dimensions, requirements, and preferences via WhatsApp or email.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">02</div>
+      <h3>Concept Draft</h3>
+      <p>Initial layouts and rough sketches are prepared and shared for your feedback and approval.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">03</div>
+      <h3>AutoCAD Drawing</h3>
+      <p>Final precision drawings are created in AutoCAD with all dimensions, annotations, and detailing.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">04</div>
+      <h3>Delivery</h3>
+      <p>DWG, PDF, and print-ready files delivered digitally within the agreed timeline.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about-strip" id="about">
+  <div class="about-inner">
+    <div class="about-text">
+      <div class="section-label">About</div>
+      <h2 class="section-title">Shayal Das</h2>
+      <p>A dedicated AutoCAD designer and architectural draftsman based in Agartala, Tripura — with hands-on experience across residential, commercial, and industrial projects throughout Northeast India.</p>
+      <p style="margin-top:12px;">Committed to delivering accurate, well-documented drawings that enable smooth construction execution and client satisfaction.</p>
+      <div class="about-highlights">
+        <div class="highlight-box">
+          <h4>150+</h4>
+          <p>Projects Completed</p>
+        </div>
+        <div class="highlight-box">
+          <h4>8+</h4>
+          <p>Years of Experience</p>
+        </div>
+        <div class="highlight-box">
+          <h4>NE India</h4>
+          <p>Service Region</p>
+        </div>
+        <div class="highlight-box">
+          <h4>Fast</h4>
+          <p>On-time Delivery</p>
+        </div>
+      </div>
+    </div>
+    <div class="about-visual">
+      <svg width="380" height="340" viewBox="0 0 380 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Drafting board illustration -->
+        <rect x="20" y="60" width="340" height="230" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        <!-- Paper on board -->
+        <rect x="50" y="80" width="280" height="190" rx="3" fill="rgba(245,240,232,0.12)" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+        <!-- Drawing on paper -->
+        <rect x="80" y="100" width="220" height="140" fill="none" stroke="rgba(200,146,42,0.7)" stroke-width="1.5"/>
+        <rect x="80" y="100" width="110" height="70" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+        <rect x="190" y="100" width="110" height="70" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+        <rect x="80" y="170" width="80" height="70" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+        <rect x="160" y="170" width="140" height="70" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+        <!-- Dimension lines on drawing -->
+        <line x1="80" y1="252" x2="300" y2="252" stroke="rgba(74,133,184,0.8)" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="310" y1="100" x2="310" y2="240" stroke="rgba(74,133,184,0.8)" stroke-width="1" stroke-dasharray="3 3"/>
+        <!-- T-square -->
+        <rect x="25" y="155" width="330" height="6" rx="2" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+        <!-- Set square hint -->
+        <polygon points="290,98 340,98 340,155" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+        <!-- Pencil -->
+        <rect x="48" y="95" width="8" height="100" rx="2" fill="rgba(200,146,42,0.5)" transform="rotate(-20, 52, 145)"/>
+        <polygon points="44,195 52,210 60,195" fill="rgba(200,146,42,0.6)" transform="rotate(-20, 52, 145)"/>
+        <!-- Labels in drawing -->
+        <text x="135" y="140" font-family="Barlow Condensed, sans-serif" font-size="9" fill="rgba(255,255,255,0.6)" text-anchor="middle" letter-spacing="1">ROOM A</text>
+        <text x="245" y="140" font-family="Barlow Condensed, sans-serif" font-size="9" fill="rgba(255,255,255,0.6)" text-anchor="middle" letter-spacing="1">ROOM B</text>
+        <!-- Board stand -->
+        <line x1="80" y1="290" x2="100" y2="320" stroke="rgba(255,255,255,0.3)" stroke-width="3" stroke-linecap="round"/>
+        <line x1="300" y1="290" x2="280" y2="320" stroke="rgba(255,255,255,0.3)" stroke-width="3" stroke-linecap="round"/>
+        <line x1="95" y1="320" x2="285" y2="320" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+        <!-- Title badge -->
+        <rect x="85" y="290" width="210" height="24" rx="3" fill="rgba(200,146,42,0.2)" stroke="rgba(200,146,42,0.5)" stroke-width="1"/>
+        <text x="190" y="306" font-family="Barlow Condensed, sans-serif" font-size="10" fill="rgba(200,146,42,0.9)" text-anchor="middle" letter-spacing="2">SHAYAL DAS · AUTOCAD DESIGNER</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="section-header">
+    <div class="section-label">Get In Touch</div>
+    <h2 class="section-title">Contact &amp; Enquiry</h2>
+    <p class="section-sub">Ready to start your project? Reach out with your requirements and get a quick quote.</p>
+  </div>
+  <div class="contact-inner">
+    <div class="contact-info">
+      <h3>Contact Details</h3>
+
+      <div class="contact-detail">
+        <div class="contact-icon">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="contact-detail-text">
+          <strong>Name</strong>
+          <span>Shayal Das</span>
+        </div>
+      </div>
+
+      <div class="contact-detail">
+        <div class="contact-icon">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div class="contact-detail-text">
+          <strong>Email</strong>
+          <span><a href="/cdn-cgi/l/email-protection#c3b0aba2baa2afa7a2b0f2f1f083a4aea2aaafeda0acae"><span class="__cf_email__" data-cfemail="4033282139212c24213371727300272d21292c6e232f2d">[email&#160;protected]</span></a></span>
+        </div>
+      </div>
+
+      <div class="contact-detail">
+        <div class="contact-icon">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.78a16 16 0 0 0 6.06 6.06l1.66-1.87a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        <div class="contact-detail-text">
+          <strong>Phone / WhatsApp</strong>
+          <span><a href="tel:+918258928010">+91 82589 28010</a></span>
+        </div>
+      </div>
+
+      <div class="contact-detail">
+        <div class="contact-icon">
+          <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="contact-detail-text">
+          <strong>Location</strong>
+          <span>Agartala, Tripura (West), India</span>
+        </div>
+      </div>
+
+      <a href="https://wa.me/918258928010?text=Hi%20Shayal%2C%20I%20need%20AutoCAD%20design%20help%20for%20my%20project." class="whatsapp-btn" target="_blank" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+        Chat on WhatsApp
+      </a>
+    </div>
+
+    <div class="contact-form">
+      <h3>Send an Enquiry</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" placeholder="Full name">
+        </div>
+        <div class="form-group">
+          <label>Phone / WhatsApp</label>
+          <input type="tel" placeholder="+91 XXXXX XXXXX">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>Project Type</label>
+        <select>
+          <option value="">Select project type...</option>
+          <option>Residential Floor Plan</option>
+          <option>Building Elevation</option>
+          <option>Commercial Layout</option>
+          <option>Site Plan</option>
+          <option>Structural Drawing</option>
+          <option>3D Modeling</option>
+          <option>MEP Drawing</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Project Details</label>
+        <textarea placeholder="Describe your project — plot size, number of floors, rooms required, any special requirements..."></textarea>
+      </div>
+      <button class="btn-primary" style="width:100%; font-size:1rem; padding:15px;" onclick="alert('Thank you for your enquiry! Shayal Das will contact you shortly.\n\nFor faster response, WhatsApp: +91 82589 28010')">
+        Submit Enquiry
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">CADVo<span>1</span>2</div>
+  <p>© 2025 Shayal Das · AutoCAD Design &amp; Planning · Agartala, Tripura (W)</p>
+  <p>Built with precision &amp; care · <a href="/cdn-cgi/l/email-protection#95e6fdf4ecf4f9f1f4e6a4a7a6d5f2f8f4fcf9bbf6faf8"><span class="__cf_email__" data-cfemail="0c7f646d756d60686d7f3d3e3f4c6b616d6560226f6361">[email&#160;protected]</span></a></p>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  function toggleMenu(open) {
+    hamburger.classList.toggle('open', open);
+    mobileMenu.classList.toggle('open', open);
+    hamburger.setAttribute('aria-expanded', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  hamburger.addEventListener('click', () => {
+    const isOpen = mobileMenu.classList.contains('open');
+    toggleMenu(!isOpen);
+  });
+
+  // Close menu when a link is clicked
+  document.querySelectorAll('.mobile-nav-link').forEach(link => {
+    link.addEventListener('click', () => toggleMenu(false));
+  });
+
+  // Close menu when clicking
